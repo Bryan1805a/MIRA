@@ -2,6 +2,7 @@ package com.mira.app.data;
 
 import android.content.Context;
 
+import com.mira.app.R;
 import com.mira.app.data.model.MessagePageResponse;
 import com.mira.app.data.model.RegenerateResponse;
 import com.mira.app.data.model.RetryResponse;
@@ -19,8 +20,10 @@ public class MessageRepository {
     private static final int PAGE_SIZE = 50;
 
     private final MiraApi api;
+    private final Context context;
 
     public MessageRepository(Context context) {
+        this.context = context;
         this.api = ApiClient.api(context);
     }
 
@@ -44,7 +47,7 @@ public class MessageRepository {
                         }
 
                         callback.onError(
-                                ApiErrors.message(response),
+                                ApiErrors.message(context, response),
                                 response.code()
                         );
                     }
@@ -55,7 +58,7 @@ public class MessageRepository {
                             Throwable throwable
                     ) {
                         callback.onError(
-                                "Unable to reach MIRA.",
+                                context.getString(R.string.error_unreachable),
                                 0
                         );
                     }
@@ -87,7 +90,7 @@ public class MessageRepository {
                         }
 
                         callback.onError(
-                                ApiErrors.message(response),
+                                ApiErrors.message(context, response),
                                 response.code()
                         );
                     }
@@ -98,7 +101,7 @@ public class MessageRepository {
                             Throwable throwable
                     ) {
                         callback.onError(
-                                "Unable to reach MIRA.",
+                                context.getString(R.string.error_unreachable),
                                 0
                         );
                     }
@@ -130,7 +133,7 @@ public class MessageRepository {
                         }
 
                         callback.onError(
-                                ApiErrors.message(response),
+                                ApiErrors.message(context, response),
                                 response.code()
                         );
                     }
@@ -141,7 +144,7 @@ public class MessageRepository {
                             Throwable throwable
                     ) {
                         callback.onError(
-                                "Unable to reach MIRA.",
+                                context.getString(R.string.error_unreachable),
                                 0
                         );
                     }
@@ -173,7 +176,7 @@ public class MessageRepository {
                         }
 
                         callback.onError(
-                                ApiErrors.message(response),
+                                ApiErrors.message(context, response),
                                 response.code()
                         );
                     }
@@ -184,7 +187,7 @@ public class MessageRepository {
                             Throwable throwable
                     ) {
                         callback.onError(
-                                "Unable to reach MIRA.",
+                                context.getString(R.string.error_unreachable),
                                 0
                         );
                     }

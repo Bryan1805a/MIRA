@@ -110,6 +110,7 @@ public class ConversationAdapter extends ListAdapter<
             );
 
             String updated = DateFormats.shortDateTime(
+                    context,
                     conversation.getUpdatedAt()
             );
 

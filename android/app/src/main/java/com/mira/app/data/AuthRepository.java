@@ -2,8 +2,7 @@ package com.mira.app.data;
 
 import android.content.Context;
 
-import com.google.gson.Gson;
-import com.mira.app.data.model.ApiError;
+import com.mira.app.R;
 import com.mira.app.data.model.CurrentUserResponse;
 import com.mira.app.data.model.LoginRequest;
 import com.mira.app.data.model.LogoutRequest;
@@ -14,9 +13,6 @@ import com.mira.app.data.remote.ApiClient;
 import com.mira.app.data.remote.MiraApi;
 import com.mira.app.data.session.TokenStore;
 
-import java.io.IOException;
-
-import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -25,9 +21,10 @@ public class AuthRepository {
 
     private final MiraApi api;
     private final TokenStore tokenStore;
-    private final Gson gson = new Gson();
+    private final Context context;
 
     public AuthRepository(Context context) {
+        this.context = context;
         this.api = ApiClient.api(context);
         this.tokenStore = TokenStore.get(context);
     }
@@ -53,7 +50,7 @@ public class AuthRepository {
                         }
 
                         callback.onError(
-                                readError(response),
+                                ApiErrors.message(context, response),
                                 response.code()
                         );
                     }
@@ -64,7 +61,7 @@ public class AuthRepository {
                             Throwable throwable
                     ) {
                         callback.onError(
-                                "Unable to reach MIRA.",
+                                context.getString(R.string.error_unreachable),
                                 0
                         );
                     }
@@ -85,7 +82,7 @@ public class AuthRepository {
                     ) {
                         if (!response.isSuccessful()) {
                             callback.onError(
-                                    readError(response),
+                                    ApiErrors.message(context, response),
                                     response.code()
                             );
                             return;
@@ -100,7 +97,7 @@ public class AuthRepository {
                             Throwable throwable
                     ) {
                         callback.onError(
-                                "Unable to reach MIRA.",
+                                context.getString(R.string.error_unreachable),
                                 0
                         );
                     }
@@ -122,7 +119,7 @@ public class AuthRepository {
                 }
 
                 callback.onError(
-                        readError(response),
+                        ApiErrors.message(context, response),
                         response.code()
                 );
             }
@@ -133,7 +130,7 @@ public class AuthRepository {
                     Throwable throwable
             ) {
                 callback.onError(
-                        "Unable to reach MIRA.",
+                        context.getString(R.string.error_unreachable),
                         0
                 );
             }
@@ -173,26 +170,5 @@ public class AuthRepository {
                         callback.onSuccess(null);
                     }
                 });
-    }
-
-    private String readError(Response<?> response) {
-        try (ResponseBody body = response.errorBody()) {
-            if (body != null) {
-                ApiError error = gson.fromJson(
-                        body.charStream(),
-                        ApiError.class
-                );
-
-                if (error != null
-                        && error.getMessage() != null
-                        && !error.getMessage().isBlank()) {
-                    return error.getMessage();
-                }
-            }
-        } catch (Exception ignored) {
-            // Fall through to the generic message.
-        }
-
-        return "Request failed (" + response.code() + ").";
     }
 }

@@ -79,10 +79,44 @@ mira/
 ## Prerequisites
 
 - **Git**
-- **JDK 21** for the backend
-- **Docker Desktop** (or another Docker runtime) for Testcontainers-backed integration tests
-- **PostgreSQL 15+** or a Neon database for local runtime
+- **Docker Desktop** (or another Docker runtime) for the local stack and Testcontainers-backed integration tests
+- **JDK 21** to run the backend outside Docker or run its Maven tests
 - **Android Studio** with Android SDK 37 and build tools installed for the Android app
+
+## Local Demo on a USB-Connected Android Phone
+
+Run these PowerShell commands from the repository root. Docker runs both the backend and PostgreSQL on your laptop; both ports are bound to loopback.
+
+```powershell
+if (-not (Test-Path .env.local)) {
+    $bytes = New-Object byte[] 32
+    $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+    $rng.GetBytes($bytes)
+    $rng.Dispose()
+    Set-Content -Encoding ascii .env.local ("MIRA_LOCAL_JWT_SECRET_BASE64=" + [Convert]::ToBase64String($bytes))
+}
+
+docker compose --env-file .env.local --profile local up -d --build --wait
+Invoke-RestMethod http://127.0.0.1:8080/actuator/health
+
+adb devices
+adb reverse tcp:8080 tcp:8080
+cd android
+.\gradlew.bat -PmiraLocalDevice=true installDebug
+```
+
+Accept the USB debugging prompt on the phone if `adb devices` shows `unauthorized`. If `adb` is not on `PATH`, run `adb.exe` from the Android SDK's `platform-tools` directory. Rerun `adb reverse` if the USB forwarding is lost. The USB build installs alongside the normal app as `com.mira.app.local`. Register a new account in the local app: accounts and chat history are stored in the local Docker volume, with no connection to Neon. For the Android emulator, use the standard `installDebug` without `-PmiraLocalDevice=true` or `adb reverse`.
+
+The default `local-demo` profile returns a fixed demo reply and produces no inferred style candidates. It needs no AI API key. To use real DeepSeek responses and automatic memory extraction with the local backend and database, add the following to your ignored `.env.local`, replace the placeholder with your key, and rerun the Compose command from the repository root:
+
+```dotenv
+MIRA_LOCAL_BACKEND_PROFILE=local
+MIRA_LOCAL_DEEPSEEK_API_KEY=your-deepseek-api-key
+```
+
+DeepSeek mode still requires internet access. The backend also accepts `MIRA_LOCAL_DEEPSEEK_BASE_URL` and `MIRA_LOCAL_DEEPSEEK_MODEL` for a compatible endpoint.
+
+To stop the local stack, run `docker compose --env-file .env.local --profile local down` from the repository root. The database volume and its contents are retained.
 
 ## Backend
 
@@ -102,19 +136,21 @@ The backend reads its runtime configuration from environment variables. No datas
 Example PowerShell session:
 
 ```powershell
-# Quick local database start with Docker Compose
-docker compose up -d
+# Start only PostgreSQL if you intend to run the backend with Maven
+docker compose up -d postgres
 
 # Set environment variables for the session
-$bytes = New-Object byte[] 32; [Security.Cryptography.RNGCryptoServiceProvider]::Create().GetBytes($bytes); [Convert]::ToBase64String($bytes)
-$env:MIRA_JWT_SECRET_BASE64 = "+L53z9jm4gHIb1airMoZ8p2DVODAhmQB4Rd1F3hnVxs="
+$bytes = New-Object byte[] 32
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$rng.Dispose()
+$env:MIRA_JWT_SECRET_BASE64 = [Convert]::ToBase64String($bytes)
 $env:SPRING_DATASOURCE_URL = "jdbc:postgresql://localhost:5432/mira"
 $env:SPRING_DATASOURCE_USERNAME = "mira"
 $env:SPRING_DATASOURCE_PASSWORD = "admin123"
 
-# Optional: Run with mock AI provider if no DeepSeek API key is configured
-# $env:SPRING_PROFILES_ACTIVE = "test"
-# Or provide your key:
+# Run with fixed replies, or unset this profile and provide your DeepSeek key:
+$env:SPRING_PROFILES_ACTIVE = "local-demo"
 # $env:DEEPSEEK_API_KEY = "your-deepseek-api-key"
 ```
 

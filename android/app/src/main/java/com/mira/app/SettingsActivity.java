@@ -8,6 +8,8 @@ import android.content.SharedPreferences;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.os.LocaleListCompat;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
@@ -74,6 +76,13 @@ public class SettingsActivity extends AppCompatActivity {
         binding.appearanceRow.setOnClickListener(
                 view -> showAppearanceDialog()
         );
+
+        binding.languageValue.setText(
+                isVietnamese()
+                        ? R.string.language_vietnamese
+                        : R.string.language_english
+        );
+        binding.languageRow.setOnClickListener(view -> showLanguageDialog());
 
         setUpDynamicColor();
 
@@ -157,6 +166,9 @@ public class SettingsActivity extends AppCompatActivity {
         binding.dynamicColorRow.setVisibility(
                 supported ? View.VISIBLE : View.GONE
         );
+        binding.dynamicColorDivider.setVisibility(
+                supported ? View.VISIBLE : View.GONE
+        );
 
         if (!supported) {
             return;
@@ -227,7 +239,7 @@ public class SettingsActivity extends AppCompatActivity {
         themeMode = mode;
         binding.appearanceValue.setText(themeLabel(mode));
 
-        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+        AppCompatDelegate.setDefaultNightMode(
                 MiraApplication.nightModeFor(mode)
         );
     }
@@ -241,6 +253,28 @@ public class SettingsActivity extends AppCompatActivity {
             default:
                 return R.string.settings_theme_system;
         }
+    }
+
+    private boolean isVietnamese() {
+        return "vi".equals(getResources().getConfiguration()
+                .getLocales().get(0).getLanguage());
+    }
+
+    private void showLanguageDialog() {
+        CharSequence[] options = {
+                getString(R.string.language_english),
+                getString(R.string.language_vietnamese)
+        };
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_language)
+                .setSingleChoiceItems(options, isVietnamese() ? 1 : 0, (dialog, which) -> {
+                    dialog.dismiss();
+                    AppCompatDelegate.setApplicationLocales(
+                            LocaleListCompat.forLanguageTags(which == 0 ? "en" : "vi")
+                    );
+                })
+                .show();
     }
 
     private void logout() {

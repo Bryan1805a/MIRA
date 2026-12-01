@@ -21,4 +21,11 @@
         parent="TextAppearance.Material3.TitleMedium">
         <item name="android:letterSpacing">-0.01</item>
     </style>
+
+    <style name="Widget.Mira.AuthInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+    </style>
 </resources>

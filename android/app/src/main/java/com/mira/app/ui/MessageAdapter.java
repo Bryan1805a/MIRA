@@ -232,7 +232,7 @@ public class MessageAdapter extends ListAdapter<
     }
 
     private static void bindTimestamp(TextView view, String createdAt) {
-        String label = DateFormats.shortDateTime(createdAt);
+        String label = DateFormats.shortDateTime(view.getContext(), createdAt);
 
         if (label.isEmpty()) {
             view.setVisibility(View.GONE);

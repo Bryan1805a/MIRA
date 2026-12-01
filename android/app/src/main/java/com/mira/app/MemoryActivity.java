@@ -277,6 +277,7 @@ public class MemoryActivity extends AppCompatActivity {
         );
 
         String updated = DateFormats.shortDateTime(
+                this,
                 profileUpdatedAt
         );
 

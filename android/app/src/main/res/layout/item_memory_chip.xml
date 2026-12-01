@@ -7,4 +7,9 @@
     android:layout_height="wrap_content"
     android:checkable="true"
     android:minHeight="36dp"
-    app:ensureMinTouchTargetSize="false" />
+    android:textColor="@color/memory_chip_text"
+    app:checkedIcon="@drawable/ic_check"
+    app:checkedIconTint="?attr/colorOnPrimaryContainer"
+    app:checkedIconVisible="true"
+    app:chipBackgroundColor="@color/memory_chip_background"
+    app:ensureMinTouchTargetSize="true" />

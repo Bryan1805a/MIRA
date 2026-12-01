@@ -23,7 +23,7 @@ import java.util.Objects;
 import java.util.LinkedHashMap;
 
 @Component
-@Profile("!test")
+@Profile("!test & !local-demo")
 public class DeepSeekAIProvider implements AIProvider {
 
     private static final int CONNECT_TIMEOUT_MS = 5_000;

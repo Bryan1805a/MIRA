@@ -4,13 +4,37 @@ services:
     container_name: mira-postgres
     restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_DB: mira
       POSTGRES_USER: mira
       POSTGRES_PASSWORD: admin123
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U mira -d mira"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    profiles: ["local"]
+    build:
+      context: ./backend
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${MIRA_LOCAL_BACKEND_PROFILE:-local-demo}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mira
+      SPRING_DATASOURCE_USERNAME: mira
+      SPRING_DATASOURCE_PASSWORD: admin123
+      MIRA_JWT_SECRET_BASE64: ${MIRA_LOCAL_JWT_SECRET_BASE64:-}
+      DEEPSEEK_API_KEY: ${MIRA_LOCAL_DEEPSEEK_API_KEY:-}
+      DEEPSEEK_BASE_URL: ${MIRA_LOCAL_DEEPSEEK_BASE_URL:-https://api.deepseek.com}
+      DEEPSEEK_MODEL: ${MIRA_LOCAL_DEEPSEEK_MODEL:-deepseek-chat}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data:

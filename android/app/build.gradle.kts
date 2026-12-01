@@ -41,9 +41,11 @@ val releaseApiBaseUrl = providers.gradleProperty("miraApiBaseUrl")
     .orElse("https://api.example.com/")
     .get()
 
+val localDeviceBuild = providers.gradleProperty("miraLocalDevice").getOrElse("false").toBoolean()
+val defaultDebugApiBaseUrl = if (localDeviceBuild) "http://127.0.0.1:8080/" else "http://10.0.2.2:8080/"
 val debugApiBaseUrl = providers.gradleProperty("miraDebugApiBaseUrl")
     .orElse(providers.environmentVariable("MIRA_DEBUG_API_BASE_URL"))
-    .orElse("http://10.0.2.2:8080/")
+    .orElse(defaultDebugApiBaseUrl)
     .get()
 
 val appVersionCode = providers.gradleProperty("miraVersionCode")
@@ -93,6 +95,10 @@ android {
 
     buildTypes {
         debug {
+            if (localDeviceBuild) {
+                applicationIdSuffix = ".local"
+            }
+
             buildConfigField(
                 "String",
                 "API_BASE_URL",

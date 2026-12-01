@@ -111,6 +111,7 @@
                     android:id="@+id/emptyState"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:layout_marginTop="64dp"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:paddingStart="24dp"
@@ -118,16 +119,17 @@
                     android:visibility="gone">
 
                     <ImageView
-                        android:layout_width="52dp"
-                        android:layout_height="52dp"
-                        android:contentDescription="@string/app_name"
-                        android:src="@drawable/ic_spark" />
+                        android:layout_width="128dp"
+                        android:layout_height="112dp"
+                        android:contentDescription="@null"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/mira_emblem" />
 
                     <TextView
                         android:id="@+id/greetingText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="18dp"
+                        android:layout_marginTop="4dp"
                         android:gravity="center"
                         android:text="@string/greeting_default"
                         android:textAppearance="?attr/textAppearanceHeadlineMedium"
@@ -161,8 +163,8 @@
 
                             <com.google.android.material.card.MaterialCardView
                                 android:id="@+id/suggestionExplain"
-                                android:layout_width="160dp"
-                                android:layout_height="116dp"
+                                android:layout_width="144dp"
+                                android:layout_height="wrap_content"
                                 android:layout_marginEnd="10dp"
                                 android:clickable="true"
                                 android:focusable="true"
@@ -174,23 +176,24 @@
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="116dp"
                                     android:orientation="vertical"
                                     android:padding="14dp">
 
                                     <ImageView
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="36dp"
+                                        android:layout_height="36dp"
+                                        android:background="@drawable/bg_suggestion_icon"
                                         android:contentDescription="@null"
+                                        android:padding="8dp"
                                         android:src="@drawable/ic_lightbulb"
-                                        app:tint="?attr/colorPrimary" />
+                                        app:tint="?attr/colorOnPrimaryContainer" />
 
                                     <TextView
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="10dp"
-                                        android:ellipsize="end"
-                                        android:maxLines="3"
                                         android:text="@string/suggestion_explain_label"
                                         android:textAppearance="?attr/textAppearanceBodyMedium"
                                         android:textColor="?attr/colorOnSurface" />
@@ -199,8 +202,8 @@
 
                             <com.google.android.material.card.MaterialCardView
                                 android:id="@+id/suggestionSummarize"
-                                android:layout_width="160dp"
-                                android:layout_height="116dp"
+                                android:layout_width="144dp"
+                                android:layout_height="wrap_content"
                                 android:layout_marginEnd="10dp"
                                 android:clickable="true"
                                 android:focusable="true"
@@ -212,23 +215,25 @@
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="116dp"
                                     android:orientation="vertical"
                                     android:padding="14dp">
 
                                     <ImageView
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="36dp"
+                                        android:layout_height="36dp"
+                                        android:background="@drawable/bg_suggestion_icon"
+                                        android:backgroundTint="?attr/colorSecondaryContainer"
                                         android:contentDescription="@null"
+                                        android:padding="8dp"
                                         android:src="@drawable/ic_list"
-                                        app:tint="?attr/colorPrimary" />
+                                        app:tint="?attr/colorOnSecondaryContainer" />
 
                                     <TextView
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="10dp"
-                                        android:ellipsize="end"
-                                        android:maxLines="3"
                                         android:text="@string/suggestion_summarize_label"
                                         android:textAppearance="?attr/textAppearanceBodyMedium"
                                         android:textColor="?attr/colorOnSurface" />
@@ -237,8 +242,8 @@
 
                             <com.google.android.material.card.MaterialCardView
                                 android:id="@+id/suggestionDebug"
-                                android:layout_width="160dp"
-                                android:layout_height="116dp"
+                                android:layout_width="144dp"
+                                android:layout_height="wrap_content"
                                 android:clickable="true"
                                 android:focusable="true"
                                 app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
@@ -249,23 +254,25 @@
 
                                 <LinearLayout
                                     android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:minHeight="116dp"
                                     android:orientation="vertical"
                                     android:padding="14dp">
 
                                     <ImageView
-                                        android:layout_width="22dp"
-                                        android:layout_height="22dp"
+                                        android:layout_width="36dp"
+                                        android:layout_height="36dp"
+                                        android:background="@drawable/bg_suggestion_icon"
+                                        android:backgroundTint="?attr/colorTertiaryContainer"
                                         android:contentDescription="@null"
+                                        android:padding="8dp"
                                         android:src="@drawable/ic_code"
-                                        app:tint="?attr/colorPrimary" />
+                                        app:tint="?attr/colorOnTertiaryContainer" />
 
                                     <TextView
                                         android:layout_width="match_parent"
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="10dp"
-                                        android:ellipsize="end"
-                                        android:maxLines="3"
                                         android:text="@string/suggestion_debug_label"
                                         android:textAppearance="?attr/textAppearanceBodyMedium"
                                         android:textColor="?attr/colorOnSurface" />
@@ -274,6 +281,44 @@
                         </LinearLayout>
                     </HorizontalScrollView>
                 </LinearLayout>
+
+                <include
+                    android:id="@+id/imageGallery"
+                    layout="@layout/view_image_gallery" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/newChatModes"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:visibility="gone"
+                    app:checkedButton="@id/chatModeButton"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/chatModeButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/chat_title"
+                        app:icon="@drawable/ic_chat_bubble"
+                        app:iconGravity="textStart"
+                        app:iconSize="18dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/imagesModeButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="48dp"
+                        android:text="@string/images_mode"
+                        app:icon="@drawable/ic_image"
+                        app:iconGravity="textStart"
+                        app:iconSize="18dp" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
 
                 <LinearLayout
                     android:id="@+id/chatSkeleton"
@@ -373,6 +418,7 @@
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="16dp"
                 android:background="@drawable/bg_prompt_bar"
+                android:elevation="3dp"
                 android:gravity="bottom"
                 android:orientation="horizontal"
                 android:paddingStart="4dp"
@@ -403,8 +449,8 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/sendButton"
                     style="@style/Widget.Material3.Button.IconButton.Filled"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="bottom"
                     android:layout_marginEnd="2dp"
                     android:layout_marginBottom="2dp"

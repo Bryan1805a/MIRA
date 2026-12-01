@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MIRA</string>
+    <string name="app_name" translatable="false">MIRA</string>
 
     <string name="login_title">Welcome back</string>
     <string name="login_subtitle">Sign in to continue your conversations.</string>
@@ -32,6 +32,9 @@
     <string name="close_navigation">Close navigation</string>
     <string name="settings_preferences">Preferences</string>
     <string name="settings_appearance">Appearance</string>
+    <string name="settings_language">Language</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_vietnamese" translatable="false">Tiếng Việt</string>
     <string name="settings_dynamic_color">Dynamic color</string>
     <string name="settings_display_name">Your name</string>
     <string name="settings_display_name_summary">Used in the chat greeting</string>
@@ -57,7 +60,7 @@
     <string name="account_label">Account</string>
     <string name="communication_memory">Communication memory</string>
     <string name="communication_memory_subtitle">Review, edit, or delete what MIRA remembers</string>
-    <string name="chevron">›</string>
+    <string name="chevron" translatable="false">›</string>
     <string name="session_unknown_account">Signed in</string>
     <string name="logout">Sign out</string>
 
@@ -71,7 +74,7 @@
     <string name="send">Send</string>
     <string name="greeting_default">Hello there</string>
     <string name="greeting_named">Hello, %1$s</string>
-    <string name="greeting_subtitle">What should we explore?</string>
+    <string name="greeting_subtitle">An assistant that adapts to your style.</string>
     <string name="suggestion_explain_label">Explain a concept simply</string>
     <string name="suggestion_explain_prompt">Explain a concept simply, with a concrete example.</string>
     <string name="suggestion_summarize_label">Summarize a long text</string>
@@ -87,22 +90,41 @@
     <string name="message_status_failed">Response failed.</string>
     <string name="message_status_unknown">Outcome unknown.</string>
     <string name="retry">Retry</string>
+    <string name="retry_limit_reached">Retry limit reached.</string>
+    <string name="retry_no_response">Retry did not return a response.</string>
+    <string name="error_unreachable">Unable to reach MIRA.</string>
+    <string name="error_request_failed">Request failed (%1$d).</string>
+    <string name="error_invalid_request">Check the information you entered and try again.</string>
+    <string name="error_invalid_credentials">Incorrect email or password.</string>
+    <string name="error_session_expired">Your session has expired. Please sign in again.</string>
+    <string name="error_not_found">This item could not be found.</string>
+    <string name="error_rate_limited">Too many requests. Please wait a moment and try again.</string>
+    <string name="error_conflict">These changes conflict with a previous request. Please try again.</string>
+    <string name="error_email_taken">This email address is already in use.</string>
     <string name="message_copied">Message copied</string>
     <string name="chat_title">Chat</string>
+    <string name="images_mode">Images</string>
+    <string name="image_gallery_title">Image gallery</string>
+    <string name="image_gallery_preview">Sample artwork · Decorative preview</string>
+    <string name="image_moonlit_lake">Full moon over a mountain lake</string>
+    <string name="image_desert_sun">Sunset over desert dunes</string>
+    <string name="image_aurora_forest">Northern lights over a pine forest</string>
 
     <!-- Communication-style memory -->
     <string name="memory_title">Communication memory</string>
     <string name="memory_chip_on">Style memory on</string>
     <string name="memory_chip_enabled">Memory on</string>
     <string name="memory_chip_action">Open communication memory</string>
-    <string name="memory_status_title">Personalization</string>
+    <string name="memory_status_title">Your style</string>
+    <string name="memory_status_subtitle">Choose how MIRA explains things.</string>
+    <string name="memory_toggle">Use style memory</string>
     <string name="memory_status_on">On. Your preferences are applied to new messages.</string>
     <string name="memory_status_off">Off. Preferences are saved but not applied.</string>
     <string name="memory_version">Version %1$d</string>
     <string name="memory_version_updated">Version %1$d · Updated %2$s</string>
 
     <string name="memory_preferences_title">Style preferences</string>
-    <string name="memory_preferences_subtitle">Choose how MIRA should explain things. No strong preference leaves the field unset.</string>
+    <string name="memory_preferences_subtitle">Pick one option in each group, or leave it set to No preference.</string>
     <string name="memory_save">Save changes</string>
     <string name="memory_saved">Memory updated.</string>
     <string name="memory_conflict">Your memory changed elsewhere. Reloading the latest version.</string>

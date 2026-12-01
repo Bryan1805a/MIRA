@@ -65,6 +65,7 @@ public class ChatActivity extends AppCompatActivity {
             "extra_conversation_id";
     public static final String EXTRA_CONVERSATION_TITLE =
             "extra_conversation_title";
+    private static final String STATE_IMAGES_MODE = "images_mode";
 
     private static final int MAX_ATTEMPTS = 3;
 
@@ -81,6 +82,7 @@ public class ChatActivity extends AppCompatActivity {
      * send, so simply opening the app never litters history with empty threads.
      */
     private String conversationId;
+    private String conversationTitle;
 
     private final List<MessageResponse> messages = new ArrayList<>();
     private final List<ConversationResponse> recentConversations =
@@ -126,9 +128,12 @@ public class ChatActivity extends AppCompatActivity {
          */
         WindowInsetsHelper.apply(binding.rootContainer);
 
-        conversationId = getIntent().getStringExtra(
-                EXTRA_CONVERSATION_ID
-        );
+        Bundle conversationState = savedInstanceState == null
+                ? getIntent().getExtras() : savedInstanceState;
+        if (conversationState != null) {
+            conversationId = conversationState.getString(EXTRA_CONVERSATION_ID);
+            conversationTitle = conversationState.getString(EXTRA_CONVERSATION_TITLE);
+        }
 
         tokenStore = TokenStore.get(this);
 
@@ -150,6 +155,15 @@ public class ChatActivity extends AppCompatActivity {
         applyWideLayout();
         setUpGreeting();
         setUpSuggestions();
+        if (savedInstanceState != null
+                && savedInstanceState.getBoolean(STATE_IMAGES_MODE)) {
+            binding.newChatModes.check(R.id.imagesModeButton);
+        }
+        binding.newChatModes.addOnButtonCheckedListener((group, id, checked) -> {
+            if (checked) {
+                updateEmptyState();
+            }
+        });
         binding.sendButton.setOnClickListener(
                 view -> sendMessage()
         );
@@ -174,6 +188,17 @@ public class ChatActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(EXTRA_CONVERSATION_ID, conversationId);
+        outState.putString(EXTRA_CONVERSATION_TITLE, conversationTitle);
+        outState.putBoolean(
+                STATE_IMAGES_MODE,
+                binding.newChatModes.getCheckedButtonId() == R.id.imagesModeButton
+        );
+    }
+
     private void setUpToolbar() {
         binding.chatToolbar.setNavigationIcon(R.drawable.ic_menu);
         binding.chatToolbar.setNavigationContentDescription(
@@ -188,12 +213,11 @@ public class ChatActivity extends AppCompatActivity {
                 view -> startNewChat()
         );
 
-        applyConversationTitle(
-                getIntent().getStringExtra(EXTRA_CONVERSATION_TITLE)
-        );
+        applyConversationTitle(conversationTitle);
     }
 
     private void applyConversationTitle(String title) {
+        conversationTitle = title;
         String display = title == null || title.isBlank()
                 ? getString(
                         conversationId == null
@@ -539,6 +563,7 @@ public class ChatActivity extends AppCompatActivity {
         messages.clear();
         nextCursor = null;
         binding.messageInput.setText("");
+        binding.newChatModes.check(R.id.chatModeButton);
         binding.errorText.setVisibility(View.GONE);
         renderMessages(false);
         updateEmptyState();
@@ -761,7 +786,7 @@ public class ChatActivity extends AppCompatActivity {
         }
 
         loading = true;
-        binding.emptyState.setVisibility(View.GONE);
+        updateEmptyState();
         binding.errorText.setVisibility(View.GONE);
         showChatSkeleton(messages.isEmpty());
 
@@ -932,7 +957,7 @@ public class ChatActivity extends AppCompatActivity {
         }
 
         if (response.getAttemptCount() >= MAX_ATTEMPTS) {
-            showError("Retry limit reached.");
+            showError(getString(R.string.retry_limit_reached));
             return;
         }
 
@@ -1000,7 +1025,7 @@ public class ChatActivity extends AppCompatActivity {
             AssistantResponseResponse assistant
     ) {
         if (assistant == null) {
-            showError("Retry did not return a response.");
+            showError(getString(R.string.retry_no_response));
             return;
         }
 
@@ -1433,10 +1458,13 @@ public class ChatActivity extends AppCompatActivity {
 
     private void updateEmptyState() {
         boolean showEmpty = messages.isEmpty() && !loading;
+        boolean showModes = showEmpty && conversationId == null;
+        boolean showGallery = showModes
+                && binding.newChatModes.getCheckedButtonId() == R.id.imagesModeButton;
 
-        binding.emptyState.setVisibility(
-                showEmpty ? View.VISIBLE : View.GONE
-        );
+        binding.newChatModes.setVisibility(showModes ? View.VISIBLE : View.GONE);
+        binding.emptyState.setVisibility(showEmpty && !showGallery ? View.VISIBLE : View.GONE);
+        binding.imageGallery.getRoot().setVisibility(showGallery ? View.VISIBLE : View.GONE);
 
         updateGlow();
     }

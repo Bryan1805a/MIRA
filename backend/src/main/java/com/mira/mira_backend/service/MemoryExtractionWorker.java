@@ -86,8 +86,7 @@ public class MemoryExtractionWorker {
     }
 
     public void processJob(UUID jobId) {
-        MemoryExtractionService.JobWork job =
-                extractionService.claimJob(jobId);
+        MemoryExtractionService.JobWork job = extractionService.claimJob(jobId);
 
         if (job != null) {
             processClaimedJob(job);

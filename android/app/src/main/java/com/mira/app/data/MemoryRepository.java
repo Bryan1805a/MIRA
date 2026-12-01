@@ -2,6 +2,7 @@ package com.mira.app.data;
 
 import android.content.Context;
 
+import com.mira.app.R;
 import com.mira.app.data.model.MemoryCandidateListResponse;
 import com.mira.app.data.model.MemorySettingsResponse;
 import com.mira.app.data.model.StyleProfileResponse;
@@ -19,8 +20,10 @@ import retrofit2.Response;
 public class MemoryRepository {
 
     private final MiraApi api;
+    private final Context context;
 
     public MemoryRepository(Context context) {
+        this.context = context;
         this.api = ApiClient.api(context);
     }
 
@@ -102,7 +105,7 @@ public class MemoryRepository {
                 }
 
                 callback.onError(
-                        ApiErrors.message(response),
+                        ApiErrors.message(context, response),
                         response.code()
                 );
             }
@@ -113,7 +116,7 @@ public class MemoryRepository {
                     Throwable throwable
             ) {
                 callback.onError(
-                        "Unable to reach MIRA.",
+                        context.getString(R.string.error_unreachable),
                         0
                 );
             }

@@ -5,40 +5,47 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:paddingStart="20dp"
-    android:paddingTop="10dp"
+    android:paddingTop="14dp"
     android:paddingEnd="20dp"
     android:paddingBottom="4dp">
 
-    <!-- AI answer: no container, editorial text breathing on the surface. -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:layout_marginTop="5dp"
-            android:contentDescription="@string/app_name"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="@null"
             android:src="@drawable/ic_spark" />
 
         <TextView
-            android:id="@+id/messageText"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_weight="1"
-            android:lineSpacingExtra="4dp"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorOnSurface" />
+            android:layout_marginStart="8dp"
+            android:letterSpacing="0.10"
+            android:text="@string/app_name"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/colorPrimary"
+            android:textStyle="bold" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/messageText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:lineSpacingExtra="5dp"
+        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textColor="?attr/colorOnSurface" />
 
     <!-- Low-emphasis action footer -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="30dp"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -46,7 +53,7 @@
             android:id="@+id/copyButton"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="48dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:contentDescription="@string/copy_message"
             app:icon="@drawable/ic_copy"
             app:iconPadding="0dp"
@@ -56,7 +63,7 @@
             android:id="@+id/shareButton"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="48dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:contentDescription="@string/share_message"
             app:icon="@drawable/ic_share"
             app:iconPadding="0dp"
@@ -66,7 +73,7 @@
             android:id="@+id/regenerateButton"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="48dp"
-            android:layout_height="40dp"
+            android:layout_height="48dp"
             android:contentDescription="@string/regenerate"
             android:visibility="gone"
             app:icon="@drawable/ic_refresh"

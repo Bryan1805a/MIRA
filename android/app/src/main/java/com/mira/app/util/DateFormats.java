@@ -1,5 +1,8 @@
 package com.mira.app.util;
 
+import android.content.Context;
+import android.text.format.DateFormat;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -8,21 +11,20 @@ import java.util.Locale;
 
 public final class DateFormats {
 
-    private static final DateTimeFormatter FORMATTER =
-            DateTimeFormatter
-                    .ofPattern("MMM d, HH:mm", Locale.getDefault())
-                    .withZone(ZoneId.systemDefault());
-
     private DateFormats() {
     }
 
-    public static String shortDateTime(String isoInstant) {
+    public static String shortDateTime(Context context, String isoInstant) {
         if (isoInstant == null || isoInstant.isBlank()) {
             return "";
         }
 
         try {
-            return FORMATTER.format(Instant.parse(isoInstant));
+            Locale locale = context.getResources().getConfiguration().getLocales().get(0);
+            String pattern = DateFormat.getBestDateTimePattern(locale, "MMMdHHmm");
+            return DateTimeFormatter.ofPattern(pattern, locale)
+                    .withZone(ZoneId.systemDefault())
+                    .format(Instant.parse(isoInstant));
         } catch (RuntimeException exception) {
             return "";
         }

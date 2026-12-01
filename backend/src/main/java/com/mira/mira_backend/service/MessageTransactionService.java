@@ -60,7 +60,8 @@ public class MessageTransactionService {
             UUID conversationId,
             String content,
             String idempotencyKey,
-            String requestHash
+            String requestHash,
+            boolean imageInput
     ) {
         UserAccount user = userAccountRepository.findById(userId)
                 .orElseThrow(UserNotFoundException::new);
@@ -84,7 +85,8 @@ public class MessageTransactionService {
                         userMessage,
                         SEND_OPERATION,
                         idempotencyKey,
-                        requestHash
+                        requestHash,
+                        imageInput
                 )
         );
 
@@ -113,8 +115,9 @@ public class MessageTransactionService {
                 conversationId
         );
     
-        if (response.getStatus() != AiResponseStatus.FAILED
-                && response.getStatus() != AiResponseStatus.UNKNOWN) {
+        if (response.hasImageInput()
+                || (response.getStatus() != AiResponseStatus.FAILED
+                        && response.getStatus() != AiResponseStatus.UNKNOWN)) {
             throw new InvalidRequestException(
                     "Response is not retryable."
             );
@@ -170,6 +173,10 @@ public class MessageTransactionService {
                 userId,
                 conversationId
         );
+
+        if (response.hasImageInput()) {
+            throw new InvalidRequestException("Attach the photo again to ask another question.");
+        }
 
         if (response.getStatus() != AiResponseStatus.COMPLETED) {
             throw new InvalidRequestException(

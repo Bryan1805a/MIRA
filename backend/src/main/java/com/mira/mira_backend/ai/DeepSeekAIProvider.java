@@ -109,7 +109,9 @@ public class DeepSeekAIProvider implements AIProvider {
     public AICompletion generate(AIRequest request) {
         Objects.requireNonNull(request, "request must not be null");
 
-        List<Map<String, String>> messages = request.messages()
+        boolean vision = request.messages().stream()
+                .anyMatch(message -> message.imageDataUrl() != null);
+        List<Map<String, Object>> messages = request.messages()
                 .stream()
                 .map(message -> Map.of(
                         "role",
@@ -117,14 +119,24 @@ public class DeepSeekAIProvider implements AIProvider {
                                 .name()
                                 .toLowerCase(Locale.ROOT),
                         "content",
-                        message.content()
+                        message.imageDataUrl() == null
+                                ? message.content()
+                                : List.of(
+                                        Map.of("type", "text", "text", message.content()),
+                                        Map.of("type", "image_url", "image_url",
+                                                Map.of("url", message.imageDataUrl()))
+                                )
                 ))
                 .toList();
 
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("model", model);
+        body.put("model", vision ? "deepseek-flash" : model);
         body.put("messages", messages);
         body.put("stream", false);
+
+        if (vision) {
+            body.put("thinking", Map.of("type", "disabled"));
+        }
 
         if (request.jsonResponse()) {
             body.put(

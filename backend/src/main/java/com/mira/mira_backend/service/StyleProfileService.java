@@ -57,6 +57,7 @@ public class StyleProfileService {
     private final UserStyleProfileRepository profileRepository;
     private final UserMemoryCandidateRepository candidateRepository;
     private final MiraMetrics metrics;
+    private final MemoryTimeline timeline;
 
     private static final List<String> PROFILE_FIELD_ORDER = List.of(
             "explanation_depth",
@@ -76,11 +77,13 @@ public class StyleProfileService {
             UserMemoryControlRepository controlRepository,
             UserStyleProfileRepository profileRepository,
             UserMemoryCandidateRepository candidateRepository,
-            MiraMetrics metrics) {
+            MiraMetrics metrics,
+            MemoryTimeline timeline) {
         this.controlRepository = controlRepository;
         this.profileRepository = profileRepository;
         this.candidateRepository = candidateRepository;
         this.metrics = metrics;
+        this.timeline = timeline;
     }
 
     @Transactional
@@ -137,8 +140,12 @@ public class StyleProfileService {
             throw new VersionConflictException(entity.getVersion());
         }
 
+        boolean changed = !entity.getProfile().equals(validated);
         entity.replaceProfile(validated);
         profileRepository.saveAndFlush(entity);
+        if (changed) {
+            timeline.record(userId, MemoryTimeline.Kind.PROFILE_EDITED);
+        }
 
         return toResponse(entity);
     }
@@ -175,6 +182,7 @@ public class StyleProfileService {
                 userId,
                 MemoryCandidateStatus.PENDING
         );
+        timeline.purge(userId);
 
         metrics.memoryPurged();
     }

@@ -11,6 +11,9 @@ import com.mira.app.data.model.SendMessageResponse;
 import com.mira.app.data.remote.ApiClient;
 import com.mira.app.data.remote.MiraApi;
 
+import okhttp3.MediaType;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
@@ -69,14 +72,16 @@ public class MessageRepository {
             String conversationId,
             String content,
             String idempotencyKey,
+            byte[] photo,
             ApiCallback<SendMessageResponse> callback
     ) {
-        api.sendMessage(
-                        conversationId,
-                        idempotencyKey,
-                        new SendMessageRequest(content)
-                )
-                .enqueue(new Callback<SendMessageResponse>() {
+        Call<SendMessageResponse> request = photo == null
+                ? api.sendMessage(conversationId, idempotencyKey, new SendMessageRequest(content))
+                : api.sendImageMessage(conversationId, idempotencyKey,
+                        RequestBody.create(content, MediaType.get("text/plain; charset=utf-8")),
+                        MultipartBody.Part.createFormData("image", "photo.jpg",
+                                RequestBody.create(photo, MediaType.get("image/jpeg"))));
+        request.enqueue(new Callback<SendMessageResponse>() {
                     @Override
                     public void onResponse(
                             Call<SendMessageResponse> call,

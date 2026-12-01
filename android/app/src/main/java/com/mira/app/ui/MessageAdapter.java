@@ -228,7 +228,8 @@ public class MessageAdapter extends ListAdapter<
                         newResponse.getStatus()
                 )
                 && oldResponse.getAttemptCount()
-                == newResponse.getAttemptCount();
+                == newResponse.getAttemptCount()
+                && oldResponse.hasImageInput() == newResponse.hasImageInput();
     }
 
     private static void bindTimestamp(TextView view, String createdAt) {
@@ -315,6 +316,9 @@ public class MessageAdapter extends ListAdapter<
             MessageResponse.ResponseMetadata response =
                     message.getResponse();
 
+            boolean imageInput = response != null && response.hasImageInput();
+            binding.photoLabel.setVisibility(imageInput ? View.VISIBLE : View.GONE);
+
             if (response == null || response.getStatus() == null) {
                 binding.statusText.setVisibility(View.GONE);
                 binding.retryButton.setVisibility(View.GONE);
@@ -346,7 +350,11 @@ public class MessageAdapter extends ListAdapter<
             boolean retryable = status == ResponseStatus.FAILED
                     || status == ResponseStatus.UNKNOWN;
 
-            boolean canRetry = retryable
+            if (imageInput && retryable) {
+                binding.statusText.setText(R.string.photo_try_again);
+            }
+
+            boolean canRetry = retryable && !imageInput
                     && response.getAttemptCount() < MAX_ATTEMPTS;
 
             binding.retryButton.setVisibility(
@@ -409,6 +417,7 @@ public class MessageAdapter extends ListAdapter<
                     message.getResponse();
 
             boolean canRegenerate = metadata != null
+                    && !metadata.hasImageInput()
                     && metadata.getStatus() == ResponseStatus.COMPLETED;
 
             binding.regenerateButton.setVisibility(

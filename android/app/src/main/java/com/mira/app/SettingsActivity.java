@@ -41,6 +41,7 @@ public class SettingsActivity extends AppCompatActivity {
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         WindowInsetsHelper.apply(binding.getRoot());
+        WorkspaceNavigation.bind(this, binding.workspaceNav.getRoot(), R.id.nav_settings);
 
         tokenStore = TokenStore.get(this);
 

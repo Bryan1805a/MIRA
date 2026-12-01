@@ -39,7 +39,8 @@ public record MessageResponse(
                 : new ResponseMetadata(
                         response.getId(),
                         response.getStatus(),
-                        attemptCount
+                        attemptCount,
+                        response.hasImageInput()
                 );
 
         return new MessageResponse(
@@ -61,7 +62,8 @@ public record MessageResponse(
                 : new ResponseMetadata(
                         response.getId(),
                         response.getStatus(),
-                        attemptCount
+                        attemptCount,
+                        response.hasImageInput()
                 );
 
         return new MessageResponse(
@@ -76,7 +78,8 @@ public record MessageResponse(
     public record ResponseMetadata(
             UUID id,
             AiResponseStatus status,
-            int attemptCount
+            int attemptCount,
+            boolean imageInput
     ) {
     }
 }

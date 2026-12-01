@@ -2,7 +2,6 @@ package com.mira.app;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Toast;
 
@@ -16,11 +15,15 @@ import com.mira.app.data.ApiCallback;
 import com.mira.app.data.MemoryRepository;
 import com.mira.app.data.model.MemoryCandidateListResponse;
 import com.mira.app.data.model.MemoryCandidateResponse;
+import com.mira.app.data.model.MemoryEvent;
 import com.mira.app.data.model.MemorySettingsResponse;
 import com.mira.app.data.model.StyleProfileResponse;
 import com.mira.app.data.session.TokenStore;
 import com.mira.app.databinding.ActivityMemoryBinding;
 import com.mira.app.databinding.ItemMemoryCandidateBinding;
+import com.mira.app.databinding.ItemMemoryEventBinding;
+import com.mira.app.databinding.ItemMemoryPreferenceBinding;
+import com.mira.app.ui.CommunicationDnaView;
 import com.mira.app.ui.MemoryOptions;
 import com.mira.app.util.DateFormats;
 import com.mira.app.util.MiraTheme;
@@ -31,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 
 public class MemoryActivity extends AppCompatActivity {
+    static final String EXTRA_REVIEW_DISCOVERIES = "review_discoveries";
 
     private ActivityMemoryBinding binding;
     private MemoryRepository repository;
@@ -46,6 +50,7 @@ public class MemoryActivity extends AppCompatActivity {
     private boolean profileLoaded;
     private boolean suppressToggle;
     private boolean suppressChips;
+    private int timelineRequest;
 
     private int profileVersion = 1;
     private boolean memoryEnabled;
@@ -62,6 +67,7 @@ public class MemoryActivity extends AppCompatActivity {
         binding = ActivityMemoryBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         WindowInsetsHelper.apply(binding.getRoot());
+        WorkspaceNavigation.bind(this, binding.workspaceNav.getRoot(), R.id.nav_memory);
 
         tokenStore = TokenStore.get(this);
 
@@ -75,7 +81,19 @@ public class MemoryActivity extends AppCompatActivity {
         setUpToolbar();
         setUpChips();
         setUpActions();
+        binding.openPlayground.setOnClickListener(view ->
+                startActivity(new Intent(this, MemoryPlaygroundActivity.class)));
+        binding.inspectMemory.setOnClickListener(view ->
+                scrollTo(binding.preferencesSection));
+        binding.editStyle.setOnClickListener(view -> scrollTo(binding.preferencesSection));
+        if (savedInstanceState == null && getIntent().getBooleanExtra(EXTRA_REVIEW_DISCOVERIES, false)) {
+            scrollTo(binding.discoveriesSection);
+        }
         loadAll();
+    }
+
+    private void scrollTo(View section) {
+        binding.memoryScroll.post(() -> binding.memoryScroll.smoothScrollTo(0, section.getTop()));
     }
 
     private void setUpToolbar() {
@@ -89,15 +107,27 @@ public class MemoryActivity extends AppCompatActivity {
      * tapping the selected chip again clears it back to "no strong preference".
      */
     private void setUpChips() {
-        chipGroups.put(MemoryOptions.FIELD_DEPTH, binding.depthChips);
-        chipGroups.put(MemoryOptions.FIELD_TONE, binding.toneChips);
-        chipGroups.put(MemoryOptions.FIELD_EXAMPLES, binding.examplesChips);
-        chipGroups.put(MemoryOptions.FIELD_FORMATTING, binding.formattingChips);
-        chipGroups.put(MemoryOptions.FIELD_TEACHING, binding.teachingChips);
+        addPreference(binding.depthPreference, MemoryOptions.FIELD_DEPTH,
+                R.drawable.ic_tune, R.string.memory_depth_description);
+        addPreference(binding.tonePreference, MemoryOptions.FIELD_TONE,
+                R.drawable.ic_chat_bubble, R.string.memory_tone_description);
+        addPreference(binding.examplesPreference, MemoryOptions.FIELD_EXAMPLES,
+                R.drawable.ic_lightbulb, R.string.memory_examples_description);
+        addPreference(binding.formatPreference, MemoryOptions.FIELD_FORMATTING,
+                R.drawable.ic_list, R.string.memory_format_description);
+        addPreference(binding.teachingPreference, MemoryOptions.FIELD_TEACHING,
+                R.drawable.ic_code, R.string.memory_teaching_description);
 
         for (Map.Entry<String, ChipGroup> entry : chipGroups.entrySet()) {
             populateChips(entry.getKey(), entry.getValue());
         }
+    }
+
+    private void addPreference(ItemMemoryPreferenceBinding card, String field, int icon, int description) {
+        card.preferenceTitle.setText(MemoryOptions.fieldLabel(this, field));
+        card.preferenceDescription.setText(description);
+        card.preferenceIcon.setImageResource(icon);
+        chipGroups.put(field, card.preferenceChips);
     }
 
     private void populateChips(String field, ChipGroup group) {
@@ -266,7 +296,60 @@ public class MemoryActivity extends AppCompatActivity {
 
         renderStatus();
         renderPreferences();
+        int configured = binding.dnaChart.setProfile(profileValues);
+        binding.dnaSummary.setText(getString(
+                R.string.memory_dna_count, configured, CommunicationDnaView.FIELDS.length));
+        loadTimeline();
         setBusy(false);
+    }
+
+    private void loadTimeline() {
+        int request = ++timelineRequest;
+        repository.timeline(new ApiCallback<List<MemoryEvent>>() {
+            @Override
+            public void onSuccess(List<MemoryEvent> events) {
+                if (isFinishing() || isDestroyed() || request != timelineRequest) {
+                    return;
+                }
+                binding.timelineEvents.removeAllViews();
+                if (events != null) {
+                    for (MemoryEvent event : events) {
+                        int title = eventTitle(event.getKind());
+                        if (title == 0) {
+                            continue;
+                        }
+                        ItemMemoryEventBinding row = ItemMemoryEventBinding.inflate(
+                                getLayoutInflater(), binding.timelineEvents, false);
+                        row.eventTitle.setText(title);
+                        row.eventDate.setText(DateFormats.shortDateTime(
+                                MemoryActivity.this, event.getOccurredAt()));
+                        binding.timelineEvents.addView(row.getRoot());
+                    }
+                }
+                binding.timelineStatus.setText(R.string.memory_timeline_empty);
+                binding.timelineStatus.setVisibility(binding.timelineEvents.getChildCount() == 0
+                        ? View.VISIBLE : View.GONE);
+            }
+
+            @Override
+            public void onError(String message, int statusCode) {
+                if (!isFinishing() && !isDestroyed() && request == timelineRequest) {
+                    binding.timelineEvents.removeAllViews();
+                    binding.timelineStatus.setText(R.string.memory_timeline_unavailable);
+                    binding.timelineStatus.setVisibility(View.VISIBLE);
+                }
+            }
+        });
+    }
+
+    private int eventTitle(String kind) {
+        if ("PROFILE_EDITED".equals(kind)) {
+            return R.string.memory_event_edit;
+        }
+        if ("PREFERENCE_LEARNED".equals(kind)) {
+            return R.string.memory_event_learn;
+        }
+        return "DISCOVERY_ACCEPTED".equals(kind) ? R.string.memory_event_accept : 0;
     }
 
     private void renderStatus() {
@@ -504,63 +587,40 @@ public class MemoryActivity extends AppCompatActivity {
             List<MemoryCandidateResponse> items
     ) {
         binding.candidateContainer.removeAllViews();
-
+        binding.discoveryCount.setVisibility(View.GONE);
         if (items == null || items.isEmpty()) {
             binding.noCandidatesText.setVisibility(View.VISIBLE);
             return;
         }
 
         binding.noCandidatesText.setVisibility(View.GONE);
+        binding.discoveryCount.setText(getString(R.string.memory_discovery_queue, items.size()));
+        binding.discoveryCount.setVisibility(View.VISIBLE);
 
-        LayoutInflater inflater = LayoutInflater.from(this);
+        MemoryCandidateResponse candidate = items.get(0);
+        ItemMemoryCandidateBinding row = ItemMemoryCandidateBinding.inflate(
+                getLayoutInflater(), binding.candidateContainer, false);
+        row.candidateTitle.setText(getString(R.string.memory_candidate_title,
+                MemoryOptions.fieldLabel(this, candidate.getField()),
+                MemoryOptions.valueLabel(this, candidate.getField(), candidate.getValue())));
 
-        for (MemoryCandidateResponse candidate : items) {
-            ItemMemoryCandidateBinding row =
-                    ItemMemoryCandidateBinding.inflate(
-                            inflater,
-                            binding.candidateContainer,
-                            false
-                    );
-
-            row.candidateTitle.setText(
-                    getString(
-                            R.string.memory_candidate_title,
-                            MemoryOptions.fieldLabel(
-                                    this,
-                                    candidate.getField()
-                            ),
-                            MemoryOptions.valueLabel(
-                                    this,
-                                    candidate.getField(),
-                                    candidate.getValue()
-                            )
-                    )
-            );
-
-            String evidence = candidate.getEvidence();
-
-            if (evidence == null || evidence.isBlank()) {
-                row.candidateEvidence.setVisibility(View.GONE);
-            } else {
-                row.candidateEvidence.setVisibility(View.VISIBLE);
-                row.candidateEvidence.setText(
-                        getString(
-                                R.string.memory_candidate_evidence,
-                                evidence,
-                                candidate.getEvidenceCount()
-                        )
-                );
-            }
-
-            row.acceptButton.setOnClickListener(
-                    view -> acceptCandidate(candidate)
-            );
-            row.rejectButton.setOnClickListener(
-                    view -> rejectCandidate(candidate)
-            );
-
-            binding.candidateContainer.addView(row.getRoot());
+        String date = DateFormats.shortDateTime(this, candidate.getCreatedAt());
+        row.candidateDate.setVisibility(date.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!date.isEmpty()) {
+            row.candidateDate.setText(getString(R.string.memory_discovery_date, date));
         }
+        String evidence = candidate.getEvidence();
+        boolean hasEvidence = evidence != null && !evidence.isBlank();
+        row.candidateEvidence.setVisibility(hasEvidence ? View.VISIBLE : View.GONE);
+        if (hasEvidence) {
+            row.candidateEvidence.setText(getString(R.string.memory_candidate_evidence,
+                    evidence, candidate.getEvidenceCount()));
+        }
+        row.acceptButton.setOnClickListener(view -> acceptCandidate(candidate));
+        row.rejectButton.setOnClickListener(view -> rejectCandidate(candidate));
+        binding.candidateContainer.addView(row.getRoot());
+        row.getRoot().setAlpha(0f);
+        row.getRoot().animate().alpha(1f).setDuration(180).start();
     }
 
     private void acceptCandidate(

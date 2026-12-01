@@ -74,6 +74,9 @@ public class AiResponse {
     )
     private String requestHash;
 
+    @Column(name = "image_input", nullable = false, updatable = false)
+    private boolean imageInput;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -92,6 +95,18 @@ public class AiResponse {
             String idempotencyKey,
             String requestHash
     ) {
+        this(user, conversation, userMessage, operation, idempotencyKey, requestHash, false);
+    }
+
+    public AiResponse(
+            UserAccount user,
+            Conversation conversation,
+            Message userMessage,
+            String operation,
+            String idempotencyKey,
+            String requestHash,
+            boolean imageInput
+    ) {
         this.user = Objects.requireNonNull(user, "user must not be null");
         this.conversation = Objects.requireNonNull(
                 conversation,
@@ -108,6 +123,11 @@ public class AiResponse {
                 128
         );
         this.requestHash = requireText(requestHash, "requestHash", 64);
+        this.imageInput = imageInput;
+    }
+
+    public boolean hasImageInput() {
+        return imageInput;
     }
 
     @PrePersist

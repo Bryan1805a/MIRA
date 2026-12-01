@@ -1,5 +1,6 @@
 package com.mira.mira_backend.exception;
 
+import com.mira.mira_backend.ai.AIProviderException;
 import com.mira.mira_backend.dto.ApiErrorResponse;
 import com.mira.mira_backend.security.RequestIdFilter;
 import com.mira.mira_backend.service.DuplicateEmailException;
@@ -22,10 +23,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.util.List;
 
@@ -34,6 +38,25 @@ public class ApiExceptionHandler {
 
     private static final Logger log =
             LoggerFactory.getLogger(ApiExceptionHandler.class);
+
+    @ExceptionHandler({MissingServletRequestParameterException.class,
+            MissingServletRequestPartException.class})
+    public ResponseEntity<ApiErrorResponse> handleMissingFormField(HttpServletRequest request) {
+        return error(request, HttpStatus.BAD_REQUEST, "invalid_request",
+                "A required form field is missing.", null);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleLargeUpload(HttpServletRequest request) {
+        return error(request, HttpStatus.valueOf(413), "invalid_request",
+                "Choose a photo under 2 MB.", null);
+    }
+
+    @ExceptionHandler(AIProviderException.class)
+    public ResponseEntity<ApiErrorResponse> handleProviderFailure(HttpServletRequest request) {
+        return error(request, HttpStatus.BAD_GATEWAY, "playground_unavailable",
+                "The comparison could not finish. Please try again.", null);
+    }
 
     @ExceptionHandler(InvalidRegistrationException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidRegistration(

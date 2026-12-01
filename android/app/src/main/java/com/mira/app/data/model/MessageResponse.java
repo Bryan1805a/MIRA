@@ -50,6 +50,7 @@ public class MessageResponse {
         private String id;
         private ResponseStatus status;
         private int attemptCount;
+        private boolean imageInput;
 
         public ResponseMetadata() {
         }
@@ -59,9 +60,19 @@ public class MessageResponse {
                 ResponseStatus status,
                 int attemptCount
         ) {
+            this(id, status, attemptCount, false);
+        }
+
+        public ResponseMetadata(
+                String id,
+                ResponseStatus status,
+                int attemptCount,
+                boolean imageInput
+        ) {
             this.id = id;
             this.status = status;
             this.attemptCount = attemptCount;
+            this.imageInput = imageInput;
         }
 
         public String getId() {
@@ -74,6 +85,10 @@ public class MessageResponse {
 
         public int getAttemptCount() {
             return attemptCount;
+        }
+
+        public boolean hasImageInput() {
+            return imageInput;
         }
     }
 }

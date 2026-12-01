@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/playgroundToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:navigationIcon="?attr/homeAsUpIndicator"
+        app:title="@string/playground_title" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="20dp"
+            android:paddingBottom="24dp">
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Mira.LabCard"
+                app:cardBackgroundColor="?attr/colorPrimaryContainer">
+
+                <LinearLayout style="@style/Widget.Mira.LabCardContent">
+                    <TextView
+                        style="@style/Widget.Mira.LabHeading"
+                        android:text="@string/playground_intro"
+                        android:textColor="?attr/colorOnPrimaryContainer" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/promptLayout"
+                        style="@style/Widget.Mira.AuthInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:hint="@string/playground_test_prompt">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/playgroundPrompt"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="top"
+                            android:inputType="textMultiLine|textCapSentences"
+                            android:maxLength="4000"
+                            android:maxLines="5"
+                            android:minLines="3"
+                            android:textColor="?attr/colorOnPrimaryContainer" />
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/runComparison"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/playground_run"
+                        app:icon="@drawable/ic_spark"
+                        app:iconGravity="textStart" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/useExample"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center_horizontal"
+                        android:text="@string/playground_example"
+                        android:textColor="?attr/colorOnPrimaryContainer" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/comparisonTabs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:tabMode="auto">
+
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/playground_standard" />
+
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/playground_personalized" />
+
+                <com.google.android.material.tabs.TabItem
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/playground_compare" />
+            </com.google.android.material.tabs.TabLayout>
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/comparisonProgress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/comparisonStatus"
+                style="@style/Widget.Mira.LabBody"
+                android:accessibilityLiveRegion="polite"
+                android:paddingVertical="12dp"
+                android:text="@string/playground_idle" />
+
+            <TextView
+                android:id="@+id/comparedPrompt"
+                style="@style/Widget.Mira.LabBody"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/comparisonSummary"
+                style="@style/Widget.Mira.LabBody"
+                android:background="@drawable/bg_prompt_bar"
+                android:gravity="center"
+                android:padding="12dp"
+                android:textColor="?attr/colorPrimary"
+                android:visibility="gone" />
+
+            <include android:id="@+id/standardResult" layout="@layout/view_playground_result" />
+            <include android:id="@+id/personalizedResult" layout="@layout/view_playground_result" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

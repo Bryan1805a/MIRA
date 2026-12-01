@@ -13,6 +13,7 @@ import com.mira.mira_backend.service.MessageRateLimiter;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -24,7 +25,9 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.UUID;
 
 @RestController
@@ -39,7 +42,7 @@ public class MessageController {
         this.rateLimiter = rateLimiter;
     }
 
-    @PostMapping("/messages")
+    @PostMapping(path = "/messages", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<SendMessageResponse> send(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID conversationId,
@@ -57,8 +60,27 @@ public class MessageController {
                 idempotencyKey
         );
 
-        HttpStatus status = response.assistantResponse().status() == AiResponseStatus.UNKNOWN ? HttpStatus.OK : HttpStatus.CREATED;
+        return sendResult(response);
+    }
 
+    @PostMapping(path = "/messages", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<SendMessageResponse> sendImage(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID conversationId,
+            @RequestHeader("Idempotency-Key") String idempotencyKey,
+            @RequestParam("content") String content,
+            @RequestParam("image") MultipartFile image
+    ) throws IOException {
+        UUID userId = UUID.fromString(jwt.getSubject());
+        rateLimiter.check(userId);
+        return sendResult(messageService.sendImage(
+                userId, conversationId, content, idempotencyKey, image.getBytes()
+        ));
+    }
+
+    private ResponseEntity<SendMessageResponse> sendResult(SendMessageResponse response) {
+        HttpStatus status = response.assistantResponse().status() == AiResponseStatus.UNKNOWN
+                ? HttpStatus.OK : HttpStatus.CREATED;
         return ResponseEntity.status(status).body(response);
     }
 

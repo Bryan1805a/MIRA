@@ -41,6 +41,19 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ChatsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".MemoryPlaygroundActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ChatActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

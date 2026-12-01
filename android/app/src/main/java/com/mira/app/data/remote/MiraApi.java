@@ -17,17 +17,25 @@ import com.mira.app.data.model.SendMessageRequest;
 import com.mira.app.data.model.SendMessageResponse;
 import com.mira.app.data.model.MemoryCandidateListResponse;
 import com.mira.app.data.model.MemorySettingsResponse;
+import com.mira.app.data.model.MemoryEvent;
+import com.mira.app.data.model.PlaygroundComparison;
 import com.mira.app.data.model.StyleProfileResponse;
 import com.mira.app.data.model.UpdateMemorySettingsRequest;
 import com.mira.app.data.model.UpdateStyleProfileRequest;
 
+import java.util.List;
+import java.util.Map;
 
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 import retrofit2.http.Header;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.PUT;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
+import retrofit2.http.Multipart;
+import retrofit2.http.Part;
 import retrofit2.http.POST;
 import retrofit2.http.PATCH;
 import retrofit2.http.Path;
@@ -80,6 +88,15 @@ public interface MiraApi {
             @Body SendMessageRequest request
     );
 
+    @Multipart
+    @POST("api/v1/conversations/{conversationId}/messages")
+    Call<SendMessageResponse> sendImageMessage(
+            @Path("conversationId") String conversationId,
+            @Header("Idempotency-Key") String idempotencyKey,
+            @Part("content") RequestBody content,
+            @Part MultipartBody.Part image
+    );
+
     @POST("api/v1/conversations/{conversationId}/responses/{responseId}/retry")
     Call<RetryResponse> retryMessage(
             @Path("conversationId") String conversationId,
@@ -96,6 +113,12 @@ public interface MiraApi {
 
     @GET("api/v1/memory/style")
     Call<StyleProfileResponse> getStyleProfile();
+
+    @GET("api/v1/memory/timeline")
+    Call<List<MemoryEvent>> memoryTimeline();
+
+    @POST("api/v1/memory/playground")
+    Call<PlaygroundComparison> compareMemory(@Body Map<String, String> request);
 
     @PUT("api/v1/memory/style")
     Call<StyleProfileResponse> replaceStyleProfile(

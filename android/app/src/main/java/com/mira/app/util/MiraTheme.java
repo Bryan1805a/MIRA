@@ -17,16 +17,20 @@ public final class MiraTheme {
     private MiraTheme() {
     }
 
-    public static void apply(AppCompatActivity activity) {
-        boolean enabled = activity
+    public static boolean apply(AppCompatActivity activity) {
+        boolean enabled = usesDynamicColor(activity);
+        if (enabled) {
+            DynamicColors.applyToActivityIfAvailable(activity);
+        }
+        return enabled;
+    }
+
+    public static boolean usesDynamicColor(Context context) {
+        return context
                 .getSharedPreferences(
                         MiraApplication.PREFS,
                         Context.MODE_PRIVATE
                 )
                 .getBoolean(MiraApplication.PREF_DYNAMIC_COLOR, false);
-
-        if (enabled) {
-            DynamicColors.applyToActivityIfAvailable(activity);
-        }
     }
 }

@@ -43,7 +43,7 @@ public class MessageService {
     private static final int MAX_CONTEXT_MESSAGES = 10;
     private static final int MAX_MESSAGE_LIMIT = 100;
 
-    private static final String SYSTEM_PROMPT = """
+    static final String SYSTEM_PROMPT = """
             You are MIRA, a helpful conversational assistant.
             Follow the user's current instructions over any prior preference.
             Be accurate, clear, and concise.
@@ -92,13 +92,39 @@ public class MessageService {
             String content,
             String idempotencyKey
     ) {
+        return send(userId, conversationId, content, idempotencyKey, null);
+    }
+
+    public SendMessageResponse sendImage(
+            UUID userId,
+            UUID conversationId,
+            String content,
+            String idempotencyKey,
+            byte[] image
+    ) {
+        if (content.isBlank() || content.length() > 4000) {
+            throw new InvalidRequestException("Enter a question of up to 4000 characters.");
+        }
+        return send(userId, conversationId, content, idempotencyKey, VisionImage.dataUrl(image));
+    }
+
+    private SendMessageResponse send(
+            UUID userId,
+            UUID conversationId,
+            String content,
+            String idempotencyKey,
+            String imageDataUrl
+    ) {
         validateIdempotencyKey(idempotencyKey);
 
         String normalizedContent = content.trim();
 
-        String requestHash = RequestHash.sha256(
-                conversationId + "|" + normalizedContent
-        );
+        String requestBody = conversationId + "|" + normalizedContent;
+        boolean imageInput = imageDataUrl != null;
+        if (imageInput) {
+            requestBody += "|" + RequestHash.sha256(imageDataUrl);
+        }
+        String requestHash = RequestHash.sha256(requestBody);
 
         Optional<AiResponse> existing = aiResponseRepository
                 .findByUserIdAndOperationAndIdempotencyKey(
@@ -112,7 +138,8 @@ public class MessageService {
                     existing.get(),
                     userId,
                     conversationId,
-                    requestHash
+                    requestHash,
+                    imageInput
             );
         }
 
@@ -124,7 +151,8 @@ public class MessageService {
                     conversationId,
                     normalizedContent,
                     idempotencyKey,
-                    requestHash
+                    requestHash,
+                    imageInput
             );
         } catch (DataIntegrityViolationException exception) {
             AiResponse concurrent = aiResponseRepository
@@ -139,14 +167,16 @@ public class MessageService {
                     concurrent,
                     userId,
                     conversationId,
-                    requestHash
+                    requestHash,
+                    imageInput
             );
         }
 
         return generateAndFinish(
                 pending,
                 userId,
-                conversationId
+                conversationId,
+                imageDataUrl
         );
     }
 
@@ -217,7 +247,8 @@ public class MessageService {
         return generateAndFinish(
                 pending,
                 userId,
-                conversationId
+                conversationId,
+                null
         );
     }
 
@@ -441,9 +472,11 @@ public class MessageService {
             AiResponse existing,
             UUID userId,
             UUID conversationId,
-            String requestHash
+            String requestHash,
+            boolean imageInput
     ) {
-        if (!existing.getRequestHash().equals(requestHash)) {
+        if (existing.hasImageInput() != imageInput
+                || !existing.getRequestHash().equals(requestHash)) {
             throw new IdempotencyConflictException();
         }
 
@@ -457,9 +490,17 @@ public class MessageService {
     private SendMessageResponse generateAndFinish(
             MessageTransactionService.PendingMessage pending,
             UUID userId,
-            UUID conversationId
+            UUID conversationId,
+            String imageDataUrl
     ) {
-        AIRequest request = buildRequest(userId, conversationId);
+        AIRequest request;
+        if (imageDataUrl == null) {
+            request = buildRequest(userId, conversationId, null);
+        } else {
+            List<AIMessage> messages = systemMessages(userId);
+            messages.add(new AIMessage(AIRole.USER, pending.userMessage().content(), imageDataUrl));
+            request = new AIRequest(messages);
+        }
         AICompletion completion;
 
         try {
@@ -503,6 +544,10 @@ public class MessageService {
 
         metrics.chatOutcome("completed");
 
+        if (imageDataUrl != null) {
+            return response;
+        }
+
         try {
             memoryExtractionService.scheduleAfterCompletion(
                     userId,
@@ -517,13 +562,6 @@ public class MessageService {
         }
 
         return response;
-    }
-
-    private AIRequest buildRequest(
-            UUID userId,
-            UUID conversationId
-    ) {
-        return buildRequest(userId, conversationId, null);
     }
 
     /**
@@ -545,23 +583,7 @@ public class MessageService {
         List<Message> chronological = new ArrayList<>(recent);
         Collections.reverse(chronological);
 
-        List<AIMessage> messages = new ArrayList<>(
-                chronological.size() + 2
-        );
-
-        messages.add(new AIMessage(AIRole.SYSTEM, SYSTEM_PROMPT));
-
-        try {
-            styleProfileService.activeStylePrompt(userId)
-                    .ifPresent(stylePrompt -> messages.add(
-                            new AIMessage(AIRole.SYSTEM, stylePrompt)
-                    ));
-        } catch (RuntimeException exception) {
-            /*
-             * Memory is advisory. A profile lookup failure must never
-             * block the user's chat request.
-             */
-        }
+        List<AIMessage> messages = systemMessages(userId);
 
         for (Message message : chronological) {
             if (excludedMessageId != null
@@ -577,6 +599,25 @@ public class MessageService {
         }
 
         return new AIRequest(messages);
+    }
+
+    private List<AIMessage> systemMessages(UUID userId) {
+        List<AIMessage> messages = new ArrayList<>();
+        messages.add(new AIMessage(AIRole.SYSTEM, SYSTEM_PROMPT));
+
+        try {
+            styleProfileService.activeStylePrompt(userId)
+                    .ifPresent(stylePrompt -> messages.add(
+                            new AIMessage(AIRole.SYSTEM, stylePrompt)
+                    ));
+        } catch (RuntimeException exception) {
+            /*
+             * Memory is advisory. A profile lookup failure must never
+             * block the user's chat request.
+             */
+        }
+
+        return messages;
     }
 
     private MessageResponse toMessageResponse(Message message) {

@@ -24,4 +24,9 @@ public class StyleProfileResponse {
     public String getUpdatedAt() {
         return updatedAt;
     }
+
+    public boolean hasPreferences() {
+        return profile != null && profile.values().stream().anyMatch(
+                value -> value != null && !value.isBlank() && !"no_strong_preference".equals(value));
+    }
 }

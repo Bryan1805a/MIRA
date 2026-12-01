@@ -27,6 +27,10 @@ public class MessageRateLimiter {
     }
 
     public void check(UUID userId) {
+        check(userId, 1);
+    }
+
+    public void check(UUID userId, int requests) {
         Instant now = clock.instant();
 
         Window window = windows.computeIfAbsent(
@@ -34,7 +38,7 @@ public class MessageRateLimiter {
                 ignored -> new Window(now)
         );
 
-        if (!window.tryAcquire(now)) {
+        if (!window.tryAcquire(now, requests)) {
             throw new RateLimitExceededException();
         }
     }
@@ -48,17 +52,17 @@ public class MessageRateLimiter {
             this.start = start;
         }
 
-        private synchronized boolean tryAcquire(Instant now) {
+        private synchronized boolean tryAcquire(Instant now, int requests) {
             if (!now.isBefore(start.plus(WINDOW))) {
                 start = now;
                 count = 0;
             }
 
-            if (count >= LIMIT) {
+            if (requests < 1 || requests > LIMIT - count) {
                 return false;
             }
 
-            count++;
+            count += requests;
             return true;
         }
     }

@@ -31,19 +31,22 @@ public class MemoryExtractionCommitService {
     private final UserMemoryCandidateRepository candidateRepository;
     private final MemoryExtractionJobRepository jobRepository;
     private final MiraMetrics metrics;
+    private final MemoryTimeline timeline;
 
     public MemoryExtractionCommitService(
             UserMemoryControlRepository controlRepository,
             UserStyleProfileRepository profileRepository,
             UserMemoryCandidateRepository candidateRepository,
             MemoryExtractionJobRepository jobRepository,
-            MiraMetrics metrics
+            MiraMetrics metrics,
+            MemoryTimeline timeline
     ) {
         this.controlRepository = controlRepository;
         this.profileRepository = profileRepository;
         this.candidateRepository = candidateRepository;
         this.jobRepository = jobRepository;
         this.metrics = metrics;
+        this.timeline = timeline;
     }
 
     @Transactional
@@ -108,6 +111,9 @@ public class MemoryExtractionCommitService {
                     profile.getProfile()
             );
             next.putAll(explicit);
+            if (!next.equals(profile.getProfile())) {
+                timeline.record(job.userId(), MemoryTimeline.Kind.PREFERENCE_LEARNED);
+            }
             profile.replaceProfile(next);
         }
 

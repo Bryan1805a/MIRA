@@ -442,4 +442,5 @@
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </ScrollView>
+    <include android:id="@+id/workspaceNav" layout="@layout/view_workspace_navigation" />
 </LinearLayout>

@@ -27,17 +27,20 @@ public class MemoryCandidateService {
     private final UserMemoryControlRepository controlRepository;
     private final UserStyleProfileRepository profileRepository;
     private final MiraMetrics metrics;
+    private final MemoryTimeline timeline;
 
     public MemoryCandidateService(
             UserMemoryCandidateRepository candidateRepository,
             UserMemoryControlRepository controlRepository,
             UserStyleProfileRepository profileRepository,
-            MiraMetrics metrics
+            MiraMetrics metrics,
+            MemoryTimeline timeline
     ) {
         this.candidateRepository = candidateRepository;
         this.controlRepository = controlRepository;
         this.profileRepository = profileRepository;
         this.metrics = metrics;
+        this.timeline = timeline;
     }
 
     @Transactional(readOnly = true)
@@ -112,6 +115,7 @@ public class MemoryCandidateService {
 
         candidate.accept();
         candidateRepository.saveAndFlush(candidate);
+        timeline.record(userId, MemoryTimeline.Kind.DISCOVERY_ACCEPTED);
 
         metrics.candidateReviewed("accept");
 

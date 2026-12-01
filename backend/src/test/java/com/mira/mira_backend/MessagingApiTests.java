@@ -52,6 +52,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockMultipartFile;
 
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -60,6 +61,9 @@ import org.testcontainers.utility.DockerImageName;
 
 import tools.jackson.databind.ObjectMapper;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 
 import java.util.UUID;
 import java.util.List;
@@ -74,6 +78,7 @@ import java.time.Instant;
 import java.sql.Timestamp;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -88,6 +93,48 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 class MessagingApiTests extends ApiIntegrationTestSupport {
+
+    @Test
+    void imageSendIsIdempotentAndDoesNotScheduleMemoryExtraction() throws Exception {
+        String token = newUser("vision").accessToken();
+        String authorization = "Bearer " + token;
+        UUID conversationId = createConversation(token, "Photo");
+        String messagesPath = "/api/v1/conversations/" + conversationId + "/messages";
+        var bytes = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), "png", bytes);
+        var image = new MockMultipartFile("image", "photo.png", "image/png", bytes.toByteArray());
+        String key = UUID.randomUUID().toString();
+
+        MvcResult sent = mockMvc.perform(multipart(messagesPath)
+                        .file(image)
+                        .param("content", "What is in this photo?")
+                        .header("Authorization", authorization)
+                        .header("Idempotency-Key", key))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.userMessage.response.imageInput").value(true))
+                .andExpect(jsonPath("$.assistantResponse.status").value("COMPLETED"))
+                .andReturn();
+
+        UUID responseId = responseIdFrom(sent);
+        assertTrue(mockAIProvider.lastRequest().messages().getLast()
+                .imageDataUrl().startsWith("data:image/png;base64,"));
+        assertTrue(memoryExtractionJobRepository.findByResponseId(responseId).isEmpty());
+
+        mockMvc.perform(multipart(messagesPath)
+                        .file(image)
+                        .param("content", "What is in this photo?")
+                        .header("Authorization", authorization)
+                        .header("Idempotency-Key", key))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.assistantResponse.id").value(responseId.toString()))
+                .andExpect(jsonPath("$.userMessage.response.attemptCount").value(1));
+
+        mockMvc.perform(post("/api/v1/conversations/{conversationId}/responses/{responseId}/regenerate",
+                        conversationId, responseId)
+                        .header("Authorization", authorization)
+                        .header("Idempotency-Key", UUID.randomUUID().toString()))
+                .andExpect(status().isBadRequest());
+    }
 
     @Test
     void messagingRowsPersistThroughTheResponseLifecycle() {

@@ -10,6 +10,17 @@
     android:paddingEnd="20dp"
     android:paddingBottom="6dp">
 
+    <TextView
+        android:id="@+id/photoLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_marginBottom="4dp"
+        android:text="@string/photo_attached"
+        android:textAppearance="?attr/textAppearanceLabelSmall"
+        android:textColor="?attr/colorPrimary"
+        android:visibility="gone" />
+
     <!-- User prompt: a subtle pill, never a saturated bubble. -->
     <com.google.android.material.card.MaterialCardView
         android:layout_width="wrap_content"

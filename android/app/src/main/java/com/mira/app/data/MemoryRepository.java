@@ -3,6 +3,8 @@ package com.mira.app.data;
 import android.content.Context;
 
 import com.mira.app.R;
+import com.mira.app.data.model.MemoryEvent;
+import com.mira.app.data.model.PlaygroundComparison;
 import com.mira.app.data.model.MemoryCandidateListResponse;
 import com.mira.app.data.model.MemorySettingsResponse;
 import com.mira.app.data.model.StyleProfileResponse;
@@ -12,6 +14,8 @@ import com.mira.app.data.remote.ApiClient;
 import com.mira.app.data.remote.MiraApi;
 
 import java.util.Map;
+import java.util.Collections;
+import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -29,6 +33,14 @@ public class MemoryRepository {
 
     public void getStyle(ApiCallback<StyleProfileResponse> callback) {
         enqueue(api.getStyleProfile(), callback);
+    }
+
+    public void timeline(ApiCallback<List<MemoryEvent>> callback) {
+        enqueue(api.memoryTimeline(), callback);
+    }
+
+    public void compare(String prompt, ApiCallback<PlaygroundComparison> callback) {
+        enqueue(api.compareMemory(Collections.singletonMap("prompt", prompt)), callback);
     }
 
     public void replace(
